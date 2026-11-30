@@ -31,6 +31,9 @@ create policy "Users can see their own admin row" on public.admins
 
 -- Helper used by every policy below. SECURITY DEFINER lets it read `admins`
 -- regardless of the caller's own permissions.
+-- (Supabase's security advisor lists this as callable by anyone. That is needed:
+-- the read policies below call it for visitors too, and it only answers
+-- "is the person asking an admin?".)
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -45,6 +48,7 @@ $$;
 create or replace function public.touch_updated_at()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   new.updated_at = now();
@@ -224,6 +228,9 @@ begin
   return new;
 end;
 $$;
+
+-- only ever runs as a trigger; nobody needs to call it through the API
+revoke execute on function public.enquiries_rate_limit() from public, anon, authenticated;
 
 drop trigger if exists enquiries_limit on public.enquiries;
 create trigger enquiries_limit before insert on public.enquiries
