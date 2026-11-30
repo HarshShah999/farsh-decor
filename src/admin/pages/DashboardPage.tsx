@@ -5,6 +5,7 @@ import { Alert, Card, ConfirmDialog, PageHeader } from '../ui';
 import { LinkButton, Button } from '../../components/ui/Button';
 import { MaterialSwatch } from '../../components/ui/MaterialSwatch';
 import { toast } from '../../store/toastStore';
+import { KIND_LABEL, newCount, relativeDate, useEnquiries } from '../enquiries';
 
 const when = (iso?: string) =>
   iso ? new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -17,6 +18,10 @@ export default function DashboardPage() {
   const live = products.filter((p) => p.published).length;
   const recent = [...products].sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '')).slice(0, 6);
   const catName = (id: string) => categories.find((c) => c.id === id)?.name ?? id;
+  const enquiries = useEnquiries((s) => s.items);
+  const enquiriesReady = useEnquiries((s) => s.status === 'ready');
+  const unread = newCount(enquiries);
+  const latestNew = enquiries.filter((e) => e.status === 'new').slice(0, 5);
 
   const runImport = async () => {
     setBusy(true);
@@ -35,7 +40,7 @@ export default function DashboardPage() {
     <div>
       <PageHeader
         title="Dashboard"
-        subtitle="Manage the categories and products shown on your website. Changes appear on the site as soon as you save."
+        subtitle="Answer customer enquiries and manage the categories and products shown on your website."
         actions={
           <>
             <LinkButton to="/admin/categories/new" variant="outline" iconLeft="plus">
@@ -65,13 +70,24 @@ export default function DashboardPage() {
         </Card>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
+          {
+            n: enquiriesReady ? unread : '–',
+            l: 'New enquiries',
+            sub: enquiriesReady ? `${enquiries.length} in total` : 'Loading…',
+            to: '/admin/enquiries',
+            highlight: unread > 0,
+          },
           { n: products.length, l: 'Products', sub: `${live} on the website · ${products.length - live} hidden`, to: '/admin/products' },
           { n: categories.length, l: 'Categories', sub: `${categories.filter((c) => c.published).length} on the website`, to: '/admin/categories' },
           { n: products.filter((p) => p.featured && p.published).length, l: 'Featured', sub: 'Shown on the homepage', to: '/admin/products?filter=featured' },
         ].map((s) => (
-          <Link key={s.l} to={s.to} className="border border-line bg-white p-6 transition-shadow hover:shadow-[var(--shadow-soft)]">
+          <Link
+            key={s.l}
+            to={s.to}
+            className={`border bg-white p-6 transition-shadow hover:shadow-[var(--shadow-soft)] ${'highlight' in s && s.highlight ? 'border-gold' : 'border-line'}`}
+          >
             <p className="font-serif text-5xl">{s.n}</p>
             <p className="mt-1 font-semibold">{s.l}</p>
             <p className="mt-0.5 text-sm text-muted">{s.sub}</p>
@@ -80,6 +96,35 @@ export default function DashboardPage() {
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+        <div className="space-y-8">
+          <Card title="New enquiries" description={unread > 5 ? `Showing the 5 newest of ${unread}.` : undefined}>
+            {!enquiriesReady ? (
+              <p className="text-sm text-muted">Loading…</p>
+            ) : latestNew.length === 0 ? (
+              <p className="text-sm text-muted">You're all caught up. New messages from the website will appear here.</p>
+            ) : (
+              <ul className="-my-2 divide-y divide-line">
+                {latestNew.map((e) => (
+                  <li key={e.id}>
+                    <Link to={`/admin/enquiries/${e.id}`} className="flex items-center gap-4 py-3 hover:bg-ivory">
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-gold" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium">{e.name}</p>
+                        <p className="truncate text-xs text-muted">
+                          {KIND_LABEL[e.kind]}
+                          {e.subject && ` · ${e.subject}`}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-xs text-muted">{relativeDate(e.created_at)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <LinkButton to="/admin/enquiries" variant="outline" size="sm" icon="arrowRight">
+              Open inbox
+            </LinkButton>
+          </Card>
         <Card title="Recently edited">
           {recent.length === 0 ? (
             <p className="text-sm text-muted">Nothing here yet.</p>
@@ -102,6 +147,7 @@ export default function DashboardPage() {
             </ul>
           )}
         </Card>
+        </div>
 
         <div className="space-y-8">
           <Card title="Backup" description="Download a copy of your whole catalogue (including hidden items). Keep it somewhere safe.">

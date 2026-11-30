@@ -4,7 +4,7 @@ import { Page, Reveal } from '../components/ui/Reveal';
 import { Button } from '../components/ui/Button';
 import { Icon, WhatsAppGlyph } from '../components/ui/Icon';
 import { siteConfig, isPlaceholder } from '../config/site';
-import { isValidEmail, isValidPhone, mailtoUrl, submitEnquiry } from '../lib/enquiryService';
+import { HONEYPOT_PROPS, isValidEmail, isValidPhone, mailtoUrl, submitEnquiry } from '../lib/enquiryService';
 import { generalEnquiryMessage, openWhatsApp, whatsappUrl } from '../lib/whatsapp';
 import { categories } from '../data/categories';
 import { EnquiryDialog } from '../components/enquiry/EnquiryDialog';
@@ -26,6 +26,7 @@ export default function ContactPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [sentMessage, setSentMessage] = useState('');
   const [visitOpen, setVisitOpen] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
 
   useEffect(() => {
     document.title = `Contact | ${siteConfig.fullName}`;
@@ -55,6 +56,8 @@ export default function ContactPage() {
     try {
       const r = await submitEnquiry({
         kind: 'contact',
+        channel: 'form',
+        honeypot,
         name: f.name,
         phone: f.phone,
         email: f.email,
@@ -193,8 +196,8 @@ export default function ContactPage() {
                     ) : (
                       <>
                         <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-                          Your message is ready. Online form delivery isn't connected yet in this demo, so please send it
-                          to us on WhatsApp or by email:
+                          We couldn't send your message online just now. Please send it to us on WhatsApp or by email
+                          so it reaches us straight away:
                         </p>
                         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
                           <Button variant="whatsapp" onClick={() => openWhatsApp(sentMessage)}>
@@ -257,10 +260,12 @@ export default function ContactPage() {
                         {errorMsg}
                       </p>
                     )}
-                    <div className="sm:col-span-2">
+                    <input {...HONEYPOT_PROPS} value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+                    <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
                       <Button type="submit" size="lg" icon="arrowRight" disabled={status === 'sending'} className="w-full sm:w-auto">
                         {status === 'sending' ? 'Sending…' : 'Send message'}
                       </Button>
+                      <p className="text-xs text-taupe">We use your details only to reply to your enquiry.</p>
                     </div>
                   </motion.form>
                 )}

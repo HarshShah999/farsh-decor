@@ -11,7 +11,7 @@ import {
   showroomVisitMessage,
   type DesignEnquiry,
 } from '../../lib/whatsapp';
-import { isValidPhone, mailtoUrl, submitEnquiry } from '../../lib/enquiryService';
+import { HONEYPOT_PROPS, isValidPhone, mailtoUrl, submitEnquiry } from '../../lib/enquiryService';
 import { downloadDataUrl } from '../../lib/imageUtils';
 import { toast } from '../../store/toastStore';
 import { MaterialSwatch } from '../ui/MaterialSwatch';
@@ -45,6 +45,7 @@ export function EnquiryDialog({ open, onClose, kind, design, product, previewDat
   const [downloadPreview, setDownloadPreview] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
 
   useEffect(() => {
     if (open) setErrors({});
@@ -84,13 +85,24 @@ export function EnquiryDialog({ open, onClose, kind, design, product, previewDat
     setBusy(true);
     const message = buildMessage();
     try {
+      // saved to the admin inbox as well, so the lead is kept even if the chat is never sent
       await submitEnquiry({
         kind: kind === 'general' ? 'contact' : kind,
+        channel,
         name,
         phone,
         city,
-        message,
+        subject: product?.name ?? design?.designType ?? '',
+        message: note,
         materials,
+        meta: {
+          'Design type': design?.designType ?? '',
+          'Design link': design?.shareUrl ?? '',
+          'Product ref': product && !design ? product.id : '',
+          'Approx. sizes': kind === 'quotation' ? area : '',
+          'Preferred date': kind === 'visit' ? date : '',
+        },
+        honeypot,
       });
     } catch {
       /* the WhatsApp / email hand-off below still works */
@@ -223,6 +235,7 @@ export function EnquiryDialog({ open, onClose, kind, design, product, previewDat
               </span>
             </label>
           )}
+          <input {...HONEYPOT_PROPS} value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
           <div className="flex flex-col gap-3 pt-2 sm:flex-row">
             <Button type="submit" variant="whatsapp" size="lg" className="flex-1" disabled={busy}>
               <WhatsAppGlyph size={18} />
@@ -232,6 +245,7 @@ export function EnquiryDialog({ open, onClose, kind, design, product, previewDat
               <Icon name="mail" size={16} /> Email
             </Button>
           </div>
+          <p className="text-xs text-taupe">We use your details only to reply to this enquiry.</p>
         </div>
       </form>
     </Modal>

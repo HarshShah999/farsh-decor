@@ -25,12 +25,29 @@ Owners manage the catalogue at **`/admin`**: create, edit, reorder, hide and del
 products (title, descriptions, photos, price, availability, specs, featured); upload photos (resized and compressed in the
 browser). Changes appear on the website on the next page load, with no redeploy.
 
+### Enquiries inbox (`/admin/enquiries`)
+
+Every form on the website (contact page, product enquiry, design / quotation from the visualizers, showroom visit booking)
+saves the enquiry here, even when the customer also continues on WhatsApp or email. For each enquiry you see the customer's
+name, phone, email, city, message, chosen materials, sizes / preferred date and a link to their 3D design, and you can:
+
+- reply with one tap: **WhatsApp**, **Call** or **Email** (replying marks the enquiry *Contacted*);
+- track it as *New → Contacted → Closed* and keep a private **internal note** (what you quoted, visit date…);
+- search by name, phone, city or product, filter by type, and **download a CSV** for Excel / Google Sheets;
+- delete enquiries you no longer need.
+
+The sidebar, the dashboard and the browser tab show how many enquiries are new; the panel checks for new ones every minute.
+Visitors can only *send* enquiries: reading, changing and deleting them needs an admin login (enforced by the database).
+Basic spam protection is built in (hidden spam-trap field, at most 5 enquiries per phone number per hour and 300 in total).
+If the database cannot be reached, the customer is offered WhatsApp / email instead, so the enquiry is not lost.
+
 Data lives in **Supabase** (database + photo storage + login). Only accounts listed in the `admins` table can change anything.
 This is enforced by Row Level Security in the database, not just by hiding the page, so it also holds for direct API calls.
 
 ### One-time setup
 
 1. **Create the database**: Supabase dashboard → *SQL Editor* → *New query* → paste all of [`supabase/setup.sql`](supabase/setup.sql) → *Run*.
+   It is safe to run again: if you set up the database before the enquiries inbox existed, run it once more to add it.
 2. **Turn off public sign-ups**: *Authentication* → *Sign In / Providers* → switch off *Allow new users to sign up*.
 3. **Create your login**: *Authentication* → *Users* → *Add user* → *Create new user* (tick *Auto Confirm User*).
 4. **Make it an admin**: edit the email in [`supabase/add-admin.sql`](supabase/add-admin.sql), paste it into the SQL Editor, *Run*.
@@ -65,7 +82,7 @@ Vercel (framework preset *Vite*); no environment variables are required.
 | What | Where |
 | --- | --- |
 | Phone, WhatsApp number, email, address, hours, social links, Google Maps embed | `src/config/site.ts` (all marked PLACEHOLDER) |
-| Form delivery endpoint (Formspree, a serverless function, CRM…) | `siteConfig.formEndpoint` |
+| Optional: send forms to another service instead of the admin inbox (Formspree, CRM…) | `siteConfig.formEndpoint` |
 | Brand story details (founding year, team, partners) | `src/pages/AboutPage.tsx` |
 | Testimonials (currently labelled *sample*) | `src/pages/HomePage.tsx` → `testimonials` |
 | Products, photos and prices | the admin panel at `/admin` |
@@ -192,7 +209,9 @@ All items below were exercised in headless Chrome, including the WebGL path.
 
 ### Known limitations and future services
 
-- **Form delivery** needs a backend or form service (`siteConfig.formEndpoint`). Until it is set, forms run in *local mode* and offer WhatsApp or email hand-off.
+- **New-enquiry alerts:** enquiries are collected in the admin inbox, but no email / phone notification is sent yet. Enquiries sent
+  through the WhatsApp buttons also reach the business WhatsApp. An email alert can be added with a Supabase Database Webhook and an
+  email service (e.g. Resend).
 - **WhatsApp image attachments:** `wa.me` links can only pre-fill text. The app downloads the design image so the customer can attach it, and 3D designs include a public link.
 - **Public sharing of photo designs** needs storage for the customer's photo (e.g. object storage + an API). Photo designs are saved privately on the device only, and the UI says so.
 - **Saved designs** live in this browser (IndexedDB) and are not synced across devices. Accounts and a backend would enable this.

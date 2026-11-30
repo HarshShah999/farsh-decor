@@ -19,6 +19,9 @@ import ProductsPage from './pages/ProductsPage';
 import ProductEditPage from './pages/ProductEditPage';
 import CategoriesPage from './pages/CategoriesPage';
 import CategoryEditPage from './pages/CategoryEditPage';
+import EnquiriesPage from './pages/EnquiriesPage';
+import EnquiryPage from './pages/EnquiryPage';
+import { newCount, useEnquiries } from './enquiries';
 
 function Brand() {
   return <span className="font-serif text-[26px] leading-none font-medium tracking-[0.32em]">{siteConfig.logoText}</span>;
@@ -41,6 +44,10 @@ function useNoIndex() {
 
 export default function AdminApp() {
   useNoIndex();
+  const unreadTitle = useEnquiries((s) => newCount(s.items));
+  useEffect(() => {
+    document.title = unreadTitle ? `(${unreadTitle}) Admin | Farsh` : 'Admin | Farsh';
+  }, [unreadTitle]);
   const status = useAuth((s) => s.status);
   const init = useAuth((s) => s.init);
   useEffect(() => {
@@ -60,9 +67,27 @@ export default function AdminApp() {
 
 const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/admin', label: 'Dashboard', icon: 'grid', end: true },
+  { to: '/admin/enquiries', label: 'Enquiries', icon: 'mail' },
   { to: '/admin/products', label: 'Products', icon: 'layers' },
   { to: '/admin/categories', label: 'Categories', icon: 'filter' },
 ];
+
+/** Load enquiries when the panel opens, then check for new ones every minute and when the tab is reopened. */
+function useEnquiryPolling() {
+  const load = useEnquiries((s) => s.load);
+  useEffect(() => {
+    load();
+    const refreshIfVisible = () => {
+      if (document.visibilityState === 'visible') load();
+    };
+    const timer = window.setInterval(refreshIfVisible, 60_000);
+    document.addEventListener('visibilitychange', refreshIfVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshIfVisible);
+    };
+  }, [load]);
+}
 
 function AdminShell() {
   const { status, error, load } = useAdminCatalog();
@@ -70,6 +95,8 @@ function AdminShell() {
   const signOut = useAuth((s) => s.signOut);
   const [menu, setMenu] = useState(false);
   const { pathname } = useLocation();
+  const unread = useEnquiries((s) => newCount(s.items));
+  useEnquiryPolling();
 
   useEffect(() => {
     if (status === 'idle') load();
@@ -93,6 +120,11 @@ function AdminShell() {
         >
           <Icon name={n.icon} size={18} />
           {n.label}
+          {n.to === '/admin/enquiries' && unread > 0 && (
+            <span className="ml-auto min-w-6 rounded-full bg-gold px-2 py-0.5 text-center text-xs font-semibold text-white" aria-label={`${unread} new`}>
+              {unread}
+            </span>
+          )}
         </NavLink>
       ))}
       <a href="/" target="_blank" rel="noopener" className="mt-4 flex items-center gap-3 px-3 py-2.5 text-[15px] text-ink hover:bg-charcoal/5">
@@ -129,8 +161,9 @@ function AdminShell() {
           <Brand />
           <span className="text-xs font-semibold tracking-[0.2em] text-gold-dark uppercase">Admin</span>
         </div>
-        <button onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="Menu" className="inline-flex h-10 w-10 items-center justify-center">
+        <button onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="Menu" className="relative inline-flex h-10 w-10 items-center justify-center">
           <Icon name={menu ? 'close' : 'menu'} />
+          {unread > 0 && !menu && <span className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full border-2 border-ivory bg-gold" aria-label={`${unread} new enquiries`} />}
         </button>
       </div>
       {menu && (
@@ -171,6 +204,8 @@ function AdminShell() {
               <Route path="categories" element={<CategoriesPage />} />
               <Route path="categories/new" element={<CategoryEditPage />} />
               <Route path="categories/:id" element={<CategoryEditPage />} />
+              <Route path="enquiries" element={<EnquiriesPage />} />
+              <Route path="enquiries/:id" element={<EnquiryPage />} />
               <Route path="login" element={<Navigate to="/admin" replace />} />
               <Route path="*" element={<Navigate to="/admin" replace />} />
             </Routes>

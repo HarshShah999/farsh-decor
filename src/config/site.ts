@@ -21,6 +21,8 @@ export const siteConfig = {
   whatsappNumber: '910000000000',
   /** PLACEHOLDER */
   email: 'hello@example.com',
+  /** Country calling code assumed for customer phone numbers typed without one (admin Call / WhatsApp buttons). */
+  defaultCountryCode: '91',
 
   /** PLACEHOLDER showroom address */
   address: {
