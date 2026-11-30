@@ -5,35 +5,39 @@
 -- file → Run. It is safe to run more than once.
 --
 -- What it creates:
---   • admins       – the allow-list of people who may manage the catalogue
+--   • admins       – staff login accounts with an Active / Inactive status;
+--                    only Active accounts may manage the website
 --   • categories   – product categories shown on the website
 --   • products     – the product catalogue
 --   • storage bucket "catalog" for category / product photos
 --   • Row Level Security so that EVERYONE can read published items, but ONLY
---     people listed in `admins` can create, change or delete anything.
+--     ACTIVE accounts in `admins` can create, change or delete anything.
 -- =============================================================================
 
 -- ---------------------------------------------------------------- admins ----
+-- Every login account (staff member) gets a row here automatically when they
+-- sign up, with status 'inactive'. Only 'active' accounts can use the admin
+-- panel. To approve someone: Supabase → Table Editor → admins → set their
+-- status to active (or an active admin can do it in the panel's Team page).
 create table if not exists public.admins (
   user_id    uuid primary key references auth.users (id) on delete cascade,
   email      text,
   created_at timestamptz not null default now()
 );
+-- columns added after the first version (safe to run again)
+alter table public.admins add column if not exists full_name text not null default '';
+alter table public.admins add column if not exists status text not null default 'inactive';
+alter table public.admins add column if not exists updated_at timestamptz not null default now();
+alter table public.admins drop constraint if exists admins_status_check;
+alter table public.admins add constraint admins_status_check check (status in ('active', 'inactive'));
 
 alter table public.admins enable row level security;
 
--- A signed-in user may only see their own row (used to check "am I an admin?").
--- There are deliberately NO insert / update / delete policies: admins can only
--- be added from this SQL editor, never through the website or API.
-drop policy if exists "Users can see their own admin row" on public.admins;
-create policy "Users can see their own admin row" on public.admins
-  for select to authenticated using (user_id = auth.uid());
-
--- Helper used by every policy below. SECURITY DEFINER lets it read `admins`
--- regardless of the caller's own permissions.
--- (Supabase's security advisor lists this as callable by anyone. That is needed:
--- the read policies below call it for visitors too, and it only answers
--- "is the person asking an admin?".)
+-- Helper used by every policy below: "is the signed-in person an ACTIVE admin?"
+-- SECURITY DEFINER lets it read `admins` regardless of the caller's own
+-- permissions. (Supabase's security advisor lists it as callable by anyone.
+-- That is needed: the read policies call it for visitors too, and it only
+-- answers "is the person asking an active admin?".)
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -41,8 +45,53 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (select 1 from public.admins where user_id = auth.uid());
+  select exists (select 1 from public.admins where user_id = auth.uid() and status = 'active');
 $$;
+
+-- Everyone may see their own row (to know whether they are approved yet);
+-- active admins may see the whole team.
+drop policy if exists "Users can see their own admin row" on public.admins;
+drop policy if exists "Users see their own row, admins see the team" on public.admins;
+create policy "Users see their own row, admins see the team" on public.admins
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+
+-- Active admins may switch OTHER people between active and inactive (never
+-- themselves, so nobody locks themselves out). Rows are only ever created by
+-- the sign-up trigger below; nobody can insert or delete them through the API.
+drop policy if exists "Admins can approve other accounts" on public.admins;
+create policy "Admins can approve other accounts" on public.admins
+  for update to authenticated
+  using (public.is_admin() and user_id <> auth.uid())
+  with check (public.is_admin() and user_id <> auth.uid());
+
+revoke all on public.admins from anon, authenticated;
+grant select on public.admins to authenticated;
+grant update (status) on public.admins to authenticated;
+
+-- New sign-ups get an inactive row automatically.
+create or replace function public.handle_new_staff_account()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.admins (user_id, email, full_name, status)
+  values (new.id, new.email, left(coalesce(new.raw_user_meta_data ->> 'full_name', ''), 120), 'inactive')
+  on conflict (user_id) do nothing;
+  return new;
+end;
+$$;
+revoke execute on function public.handle_new_staff_account() from public, anon, authenticated;
+
+drop trigger if exists on_auth_user_created_staff on auth.users;
+create trigger on_auth_user_created_staff after insert on auth.users
+  for each row execute function public.handle_new_staff_account();
+
+-- Accounts that existed before this trigger: add them as inactive.
+insert into public.admins (user_id, email, status)
+select u.id, u.email, 'inactive' from auth.users u
+on conflict (user_id) do nothing;
 
 -- ------------------------------------------------------- updated_at stamp ----
 create or replace function public.touch_updated_at()
@@ -55,6 +104,10 @@ begin
   return new;
 end;
 $$;
+
+drop trigger if exists admins_touch on public.admins;
+create trigger admins_touch before update on public.admins
+  for each row execute function public.touch_updated_at();
 
 -- ------------------------------------------------------------ categories ----
 create table if not exists public.categories (
@@ -117,7 +170,6 @@ alter table public.products   enable row level security;
 
 grant select on public.categories, public.products to anon, authenticated;
 grant insert, update, delete on public.categories, public.products to authenticated;
-grant select on public.admins to authenticated;
 
 drop policy if exists "Anyone can read published categories" on public.categories;
 create policy "Anyone can read published categories" on public.categories

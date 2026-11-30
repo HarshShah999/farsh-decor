@@ -10,6 +10,7 @@ import { categoryDefaults } from '../../data/seedProducts';
 import { availabilityLabel } from '../../data/products';
 import { toast } from '../../store/toastStore';
 import type { Availability, ColorFamily, MaterialProperties, Product, TextureSource } from '../../types/catalog';
+import { ADMIN } from '../paths';
 
 type TextureMode = 'photo' | 'separate' | 'builtin';
 
@@ -294,7 +295,7 @@ export default function ProductEditPage() {
       toast(isNew ? `“${saved.name}” added${saved.published ? ' to the website' : ''}` : 'Changes saved', 'success');
       setPhotoPending(null);
       setTexPending(null);
-      if (isNew) navigate(`/admin/products/${saved.id}`, { replace: true });
+      if (isNew) navigate(`${ADMIN}/products/${saved.id}`, { replace: true });
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : 'Could not save. Please try again.');
     } finally {
@@ -319,7 +320,7 @@ export default function ProductEditPage() {
     try {
       await deleteProducts([existing.id]);
       toast(`${existing.name} deleted`, 'success');
-      navigate('/admin/products', { replace: true });
+      navigate(`${ADMIN}/products`, { replace: true });
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not delete', 'error');
       setSaving(false);
@@ -330,7 +331,7 @@ export default function ProductEditPage() {
     return (
       <div className="space-y-4">
         <Alert>This product was not found. It may have been deleted.</Alert>
-        <Link to="/admin/products" className="text-sm underline">
+        <Link to={`${ADMIN}/products`} className="text-sm underline">
           Back to products
         </Link>
       </div>
@@ -340,7 +341,7 @@ export default function ProductEditPage() {
     return (
       <div className="space-y-4">
         <Alert tone="info">Create a category first. Every product belongs to a category.</Alert>
-        <Link to="/admin/categories/new" className="text-sm underline">
+        <Link to={`${ADMIN}/categories/new`} className="text-sm underline">
           Create a category
         </Link>
       </div>
@@ -350,7 +351,7 @@ export default function ProductEditPage() {
 
   return (
     <div className="pb-28">
-      <Link to="/admin/products" onClick={confirmLeave} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-charcoal">
+      <Link to={`${ADMIN}/products`} onClick={confirmLeave} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-charcoal">
         <Icon name="arrowLeft" size={16} /> All products
       </Link>
       <PageHeader
@@ -661,7 +662,7 @@ export default function ProductEditPage() {
         <div className="mx-auto flex max-w-[1136px] flex-wrap items-center justify-end gap-3 px-4 py-3 sm:px-8">
           {saveError && <p className="mr-auto text-sm text-red-700">{saveError}</p>}
           {!saveError && dirty && <p className="mr-auto text-sm text-muted">You have unsaved changes</p>}
-          <Button variant="ghost" onClick={() => (dirty ? discard() : navigate('/admin/products'))} disabled={saving}>
+          <Button variant="ghost" onClick={() => (dirty ? discard() : navigate(`${ADMIN}/products`))} disabled={saving}>
             {dirty ? 'Discard changes' : 'Back'}
           </Button>
           <Button onClick={save} disabled={saving || (!dirty && !isNew)} iconLeft={saving ? undefined : 'check'}>

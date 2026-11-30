@@ -64,11 +64,19 @@ export const siteConfig = {
    */
   formEndpoint: '',
 
+  /**
+   * Web address of the admin panel. It is never linked from the public site, so
+   * casual visitors and bots won't find it, but it is NOT a password: anyone who
+   * reads the site's code can see it. Access is decided by the account's Active
+   * status in the database. If you change it, also change "/fdh-console" in vercel.json.
+   */
+  adminPath: '/fdh-console',
+
   /** Public base URL used when building share links. Defaults to the current origin. */
   publicBaseUrl: '',
 
   /**
-   * Supabase project that stores the catalogue (managed in the admin panel at /admin).
+   * Supabase project that stores the catalogue (managed in the admin panel, see adminPath).
    * The publishable key is designed to be public: Row Level Security in the database
    * decides what it may do (read published items only). NEVER put the secret /
    * service_role key here. Both values can be overridden with the

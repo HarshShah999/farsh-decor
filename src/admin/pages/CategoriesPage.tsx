@@ -6,6 +6,7 @@ import { LinkButton } from '../../components/ui/Button';
 import { Icon } from '../../components/ui/Icon';
 import { toast } from '../../store/toastStore';
 import { PLACEMENTS } from '../../types/catalog';
+import { ADMIN } from '../paths';
 
 export default function CategoriesPage() {
   const { categories, products, moveCategory } = useAdminCatalog();
@@ -28,7 +29,7 @@ export default function CategoriesPage() {
         title="Categories"
         subtitle="Categories group your products on the website (e.g. Wallpapers, Curtains). Use the arrows to change the order they appear in."
         actions={
-          <LinkButton to="/admin/categories/new" iconLeft="plus">
+          <LinkButton to={`${ADMIN}/categories/new`} iconLeft="plus">
             New category
           </LinkButton>
         }
@@ -63,7 +64,7 @@ export default function CategoriesPage() {
                     <Icon name="chevronDown" size={18} />
                   </button>
                 </div>
-                <Link to={`/admin/categories/${c.id}`} className="flex min-w-0 flex-1 items-center gap-4 sm:gap-5">
+                <Link to={`${ADMIN}/categories/${c.id}`} className="flex min-w-0 flex-1 items-center gap-4 sm:gap-5">
                   <div className="h-16 w-24 shrink-0 overflow-hidden bg-cream sm:h-20 sm:w-32">
                     {c.image && <img src={c.image} alt="" className="h-full w-full object-cover" />}
                   </div>
@@ -84,10 +85,10 @@ export default function CategoriesPage() {
                   </div>
                 </Link>
                 <div className="hidden shrink-0 gap-2 sm:flex">
-                  <LinkButton to={`/admin/products?category=${c.id}`} variant="ghost" size="sm">
+                  <LinkButton to={`${ADMIN}/products?category=${c.id}`} variant="ghost" size="sm">
                     Products
                   </LinkButton>
-                  <LinkButton to={`/admin/categories/${c.id}`} variant="outline" size="sm" iconLeft="edit">
+                  <LinkButton to={`${ADMIN}/categories/${c.id}`} variant="outline" size="sm" iconLeft="edit">
                     Edit
                   </LinkButton>
                 </div>

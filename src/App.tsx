@@ -11,11 +11,12 @@ import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
 import VisualizerHubPage from './pages/VisualizerHubPage';
 import NotFoundPage from './pages/NotFoundPage';
+import { siteConfig } from './config/site';
 
 // Heavy, interactive tools are code-split and loaded on demand.
 const Visualizer3DPage = lazy(() => import('./pages/Visualizer3DPage'));
 const PhotoVisualizerPage = lazy(() => import('./pages/PhotoVisualizerPage'));
-// Admin panel: separate bundle, only downloaded when someone opens /admin.
+// Admin panel: separate bundle, only downloaded when someone opens siteConfig.adminPath.
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 export default function App() {
@@ -23,11 +24,11 @@ export default function App() {
   // Use the first path segment so nested query changes don't re-animate the page
   const pageKey = location.pathname;
 
-  if (location.pathname === '/admin' || location.pathname.startsWith('/admin/'))
+  if (location.pathname === siteConfig.adminPath || location.pathname.startsWith(`${siteConfig.adminPath}/`))
     return (
       <Suspense fallback={<PageLoader />}>
         <Routes>
-          <Route path="/admin/*" element={<AdminApp />} />
+          <Route path={`${siteConfig.adminPath}/*`} element={<AdminApp />} />
         </Routes>
       </Suspense>
     );

@@ -4,7 +4,7 @@
  * Where an enquiry goes, in order:
  *   1. `siteConfig.formEndpoint`, if set (Formspree, a serverless function, a CRM…).
  *   2. Otherwise the `enquiries` table in Supabase, read in the admin panel at
- *      /admin/enquiries. Visitors can only add rows; reading them needs an admin
+ *      Enquiries page. Visitors can only add rows; reading them needs an admin
  *      login (Row Level Security, see supabase/setup.sql).
  *   3. If neither can be reached, LOCAL MODE: the enquiry is kept in this
  *      browser so nothing is lost, and the UI offers WhatsApp / email instead.

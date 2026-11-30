@@ -7,6 +7,7 @@ import { Button, LinkButton } from '../../components/ui/Button';
 import { Icon } from '../../components/ui/Icon';
 import { toast } from '../../store/toastStore';
 import { PLACEMENTS, type Category, type Placement } from '../../types/catalog';
+import { ADMIN } from '../paths';
 
 interface Form {
   name: string;
@@ -106,7 +107,7 @@ export default function CategoryEditPage() {
       if (existing && existing.image !== saved.image) await removeStoredFiles([existing.image]);
       setPending(null);
       toast(isNew ? `Category “${saved.name}” created` : 'Changes saved', 'success');
-      if (isNew) navigate(`/admin/categories/${saved.id}`, { replace: true });
+      if (isNew) navigate(`${ADMIN}/categories/${saved.id}`, { replace: true });
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : 'Could not save. Please try again.');
     } finally {
@@ -120,7 +121,7 @@ export default function CategoryEditPage() {
     try {
       await deleteCategory(existing.id);
       toast(`Category “${existing.name}” deleted`, 'success');
-      navigate('/admin/categories', { replace: true });
+      navigate(`${ADMIN}/categories`, { replace: true });
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not delete', 'error');
       setSaving(false);
@@ -132,7 +133,7 @@ export default function CategoryEditPage() {
     return (
       <div className="space-y-4">
         <Alert>This category was not found. It may have been deleted.</Alert>
-        <Link to="/admin/categories" className="text-sm underline">
+        <Link to={`${ADMIN}/categories`} className="text-sm underline">
           Back to categories
         </Link>
       </div>
@@ -140,7 +141,7 @@ export default function CategoryEditPage() {
 
   return (
     <div className="pb-28">
-      <Link to="/admin/categories" onClick={confirmLeave} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-charcoal">
+      <Link to={`${ADMIN}/categories`} onClick={confirmLeave} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-charcoal">
         <Icon name="arrowLeft" size={16} /> All categories
       </Link>
       <PageHeader
@@ -165,7 +166,7 @@ export default function CategoryEditPage() {
         actions={
           !isNew && (
             <>
-              <LinkButton to={`/admin/products/new?category=${existing!.id}`} variant="outline" iconLeft="plus">
+              <LinkButton to={`${ADMIN}/products/new?category=${existing!.id}`} variant="outline" iconLeft="plus">
                 Add product
               </LinkButton>
               <Button variant="ghost" iconLeft="trash" className="!text-red-700" onClick={() => setConfirmDelete(true)}>
@@ -288,7 +289,7 @@ export default function CategoryEditPage() {
         <div className="mx-auto flex max-w-[1136px] flex-wrap items-center justify-end gap-3 px-4 py-3 sm:px-8">
           {saveError && <p className="mr-auto text-sm text-red-700">{saveError}</p>}
           {!saveError && dirty && <p className="mr-auto text-sm text-muted">You have unsaved changes</p>}
-          <Button variant="ghost" onClick={() => navigate('/admin/categories')} disabled={saving}>
+          <Button variant="ghost" onClick={() => navigate(`${ADMIN}/categories`)} disabled={saving}>
             {dirty ? 'Cancel' : 'Back'}
           </Button>
           <Button onClick={save} disabled={saving || (!dirty && !isNew)} iconLeft={saving ? undefined : 'check'}>
@@ -303,7 +304,7 @@ export default function CategoryEditPage() {
         confirmLabel={productCount ? 'Show its products' : 'Delete permanently'}
         danger={!productCount}
         busy={saving}
-        onConfirm={() => (productCount ? navigate(`/admin/products?category=${existing!.id}`) : doDelete())}
+        onConfirm={() => (productCount ? navigate(`${ADMIN}/products?category=${existing!.id}`) : doDelete())}
         onClose={() => setConfirmDelete(false)}
       >
         {productCount ? (

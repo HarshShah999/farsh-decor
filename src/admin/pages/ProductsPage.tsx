@@ -8,6 +8,7 @@ import { MaterialSwatch } from '../../components/ui/MaterialSwatch';
 import { formatPrice } from '../../data/products';
 import { toast } from '../../store/toastStore';
 import type { Product } from '../../types/catalog';
+import { ADMIN } from '../paths';
 
 type StatusFilter = 'all' | 'live' | 'hidden' | 'featured';
 
@@ -89,7 +90,7 @@ export default function ProductsPage() {
         title="Products"
         subtitle={`${products.length} products in total. Click a product to change its title, description, photos or price.`}
         actions={
-          <LinkButton to={`/admin/products/new${cat !== 'all' ? `?category=${cat}` : ''}`} iconLeft="plus">
+          <LinkButton to={`${ADMIN}/products/new${cat !== 'all' ? `?category=${cat}` : ''}`} iconLeft="plus">
             New product
           </LinkButton>
         }
@@ -173,7 +174,7 @@ export default function ProductsPage() {
               <li
                 key={p.id}
                 className="grid cursor-pointer grid-cols-[28px_56px_1fr] items-center gap-x-3 gap-y-2 px-4 py-3 hover:bg-ivory md:grid-cols-[40px_64px_1fr_170px_150px_120px_96px] md:gap-4"
-                onClick={() => navigate(`/admin/products/${p.id}`)}
+                onClick={() => navigate(`${ADMIN}/products/${p.id}`)}
               >
                 <input
                   type="checkbox"
@@ -185,7 +186,7 @@ export default function ProductsPage() {
                 />
                 <MaterialSwatch product={p} size={128} className="h-14 w-14 bg-cream md:h-16 md:w-16" />
                 <div className="min-w-0">
-                  <Link to={`/admin/products/${p.id}`} className="block truncate font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
+                  <Link to={`${ADMIN}/products/${p.id}`} className="block truncate font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
                     {p.name}
                   </Link>
                   <p className="truncate text-xs text-muted">{p.collection || '—'}</p>

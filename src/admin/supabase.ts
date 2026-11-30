@@ -27,6 +27,10 @@ export function friendlyError(err: unknown): string {
   if (/payload too large|exceeded the maximum allowed size/i.test(msg)) return 'That photo is too large (maximum 10 MB).';
   if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'Could not reach the server. Check your internet connection and try again.';
   if (/Invalid login credentials/i.test(msg)) return 'Email or password is incorrect.';
-  if (/Email not confirmed/i.test(msg)) return 'This email address has not been confirmed yet.';
+  if (/Email not confirmed/i.test(msg)) return 'Please confirm your email address first: open the link we emailed you, then sign in.';
+  if (/Signups not allowed|signup is disabled/i.test(msg)) return 'New accounts are switched off. Ask the site owner to turn on sign-ups in Supabase.';
+  if (/User already registered/i.test(msg)) return 'An account with this email already exists. Please sign in instead.';
+  if (/Password should be at least/i.test(msg)) return 'Please use a longer password (at least 8 characters).';
+  if (/rate limit|too many requests/i.test(msg)) return 'Too many attempts. Please wait a few minutes and try again.';
   return msg;
 }

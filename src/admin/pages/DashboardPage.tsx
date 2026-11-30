@@ -6,6 +6,7 @@ import { LinkButton, Button } from '../../components/ui/Button';
 import { MaterialSwatch } from '../../components/ui/MaterialSwatch';
 import { toast } from '../../store/toastStore';
 import { KIND_LABEL, newCount, relativeDate, useEnquiries } from '../enquiries';
+import { ADMIN } from '../paths';
 
 const when = (iso?: string) =>
   iso ? new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -43,10 +44,10 @@ export default function DashboardPage() {
         subtitle="Answer customer enquiries and manage the categories and products shown on your website."
         actions={
           <>
-            <LinkButton to="/admin/categories/new" variant="outline" iconLeft="plus">
+            <LinkButton to={`${ADMIN}/categories/new`} variant="outline" iconLeft="plus">
               New category
             </LinkButton>
-            <LinkButton to="/admin/products/new" iconLeft="plus">
+            <LinkButton to={`${ADMIN}/products/new`} iconLeft="plus">
               New product
             </LinkButton>
           </>
@@ -63,7 +64,7 @@ export default function DashboardPage() {
             <Button onClick={() => setImportOpen(true)} iconLeft="download">
               Import starter catalogue
             </Button>
-            <LinkButton to="/admin/categories/new" variant="outline" iconLeft="plus">
+            <LinkButton to={`${ADMIN}/categories/new`} variant="outline" iconLeft="plus">
               Start with a new category
             </LinkButton>
           </div>
@@ -76,12 +77,12 @@ export default function DashboardPage() {
             n: enquiriesReady ? unread : '–',
             l: 'New enquiries',
             sub: enquiriesReady ? `${enquiries.length} in total` : 'Loading…',
-            to: '/admin/enquiries',
+            to: `${ADMIN}/enquiries`,
             highlight: unread > 0,
           },
-          { n: products.length, l: 'Products', sub: `${live} on the website · ${products.length - live} hidden`, to: '/admin/products' },
-          { n: categories.length, l: 'Categories', sub: `${categories.filter((c) => c.published).length} on the website`, to: '/admin/categories' },
-          { n: products.filter((p) => p.featured && p.published).length, l: 'Featured', sub: 'Shown on the homepage', to: '/admin/products?filter=featured' },
+          { n: products.length, l: 'Products', sub: `${live} on the website · ${products.length - live} hidden`, to: `${ADMIN}/products` },
+          { n: categories.length, l: 'Categories', sub: `${categories.filter((c) => c.published).length} on the website`, to: `${ADMIN}/categories` },
+          { n: products.filter((p) => p.featured && p.published).length, l: 'Featured', sub: 'Shown on the homepage', to: `${ADMIN}/products?filter=featured` },
         ].map((s) => (
           <Link
             key={s.l}
@@ -106,7 +107,7 @@ export default function DashboardPage() {
               <ul className="-my-2 divide-y divide-line">
                 {latestNew.map((e) => (
                   <li key={e.id}>
-                    <Link to={`/admin/enquiries/${e.id}`} className="flex items-center gap-4 py-3 hover:bg-ivory">
+                    <Link to={`${ADMIN}/enquiries/${e.id}`} className="flex items-center gap-4 py-3 hover:bg-ivory">
                       <span className="h-2 w-2 shrink-0 rounded-full bg-gold" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-medium">{e.name}</p>
@@ -121,7 +122,7 @@ export default function DashboardPage() {
                 ))}
               </ul>
             )}
-            <LinkButton to="/admin/enquiries" variant="outline" size="sm" icon="arrowRight">
+            <LinkButton to={`${ADMIN}/enquiries`} variant="outline" size="sm" icon="arrowRight">
               Open inbox
             </LinkButton>
           </Card>
@@ -132,7 +133,7 @@ export default function DashboardPage() {
             <ul className="-my-2 divide-y divide-line">
               {recent.map((p) => (
                 <li key={p.id}>
-                  <Link to={`/admin/products/${p.id}`} className="flex items-center gap-4 py-3 hover:bg-ivory">
+                  <Link to={`${ADMIN}/products/${p.id}`} className="flex items-center gap-4 py-3 hover:bg-ivory">
                     <MaterialSwatch product={p} size={96} className="h-12 w-12 shrink-0 bg-cream" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{p.name}</p>

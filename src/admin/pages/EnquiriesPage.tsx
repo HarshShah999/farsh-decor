@@ -15,6 +15,7 @@ import {
   type EnquiryKind,
   type EnquiryStatus,
 } from '../enquiries';
+import { ADMIN } from '../paths';
 
 type Tab = EnquiryStatus | 'all';
 const TABS: Tab[] = ['new', 'contacted', 'closed', 'all'];
@@ -178,7 +179,7 @@ function EnquiryRow({ e }: { e: Enquiry }) {
   const preview = e.message || e.materials.join(', ') || e.subject;
   return (
     <li>
-      <Link to={`/admin/enquiries/${e.id}`} className="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-ivory sm:gap-4 sm:px-5">
+      <Link to={`${ADMIN}/enquiries/${e.id}`} className="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-ivory sm:gap-4 sm:px-5">
         <span
           className={`mt-2 h-2 w-2 shrink-0 rounded-full ${isNew ? 'bg-gold' : 'bg-transparent'}`}
           aria-label={isNew ? 'New' : undefined}

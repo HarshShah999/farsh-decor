@@ -18,6 +18,7 @@ import {
   type EnquiryStatus,
 } from '../enquiries';
 import { statusTone } from './EnquiriesPage';
+import { ADMIN } from '../paths';
 
 const STATUSES: { value: EnquiryStatus; hint: string }[] = [
   { value: 'new', hint: 'Not answered yet' },
@@ -48,7 +49,7 @@ export default function EnquiryPage() {
 
 function BackLink() {
   return (
-    <Link to="/admin/enquiries" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-charcoal">
+    <Link to={`${ADMIN}/enquiries`} className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-charcoal">
       <Icon name="arrowLeft" size={16} /> All enquiries
     </Link>
   );
@@ -101,7 +102,7 @@ function EnquiryDetail({ e }: { e: Enquiry }) {
     try {
       await remove([e.id]);
       toast(`Enquiry from ${e.name} deleted`, 'success');
-      navigate('/admin/enquiries');
+      navigate(`${ADMIN}/enquiries`);
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Could not delete', 'error');
       setDeleting(false);

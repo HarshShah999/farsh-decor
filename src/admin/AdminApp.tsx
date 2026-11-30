@@ -1,5 +1,5 @@
 /**
- * Admin panel (/admin). Loaded on demand, never linked from the public site,
+ * Admin panel (address set by siteConfig.adminPath). Loaded on demand, never linked from the public site,
  * and every route requires a signed-in account listed in the `admins` table.
  * The database enforces the same rule (Row Level Security), so hiding this
  * page is not the only protection.
@@ -21,7 +21,9 @@ import CategoriesPage from './pages/CategoriesPage';
 import CategoryEditPage from './pages/CategoryEditPage';
 import EnquiriesPage from './pages/EnquiriesPage';
 import EnquiryPage from './pages/EnquiryPage';
+import TeamPage from './pages/TeamPage';
 import { newCount, useEnquiries } from './enquiries';
+import { ADMIN } from './paths';
 
 function Brand() {
   return <span className="font-serif text-[26px] leading-none font-medium tracking-[0.32em]">{siteConfig.logoText}</span>;
@@ -66,10 +68,11 @@ export default function AdminApp() {
 }
 
 const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
-  { to: '/admin', label: 'Dashboard', icon: 'grid', end: true },
-  { to: '/admin/enquiries', label: 'Enquiries', icon: 'mail' },
-  { to: '/admin/products', label: 'Products', icon: 'layers' },
-  { to: '/admin/categories', label: 'Categories', icon: 'filter' },
+  { to: ADMIN, label: 'Dashboard', icon: 'grid', end: true },
+  { to: `${ADMIN}/enquiries`, label: 'Enquiries', icon: 'mail' },
+  { to: `${ADMIN}/products`, label: 'Products', icon: 'layers' },
+  { to: `${ADMIN}/categories`, label: 'Categories', icon: 'filter' },
+  { to: `${ADMIN}/team`, label: 'Team', icon: 'users' },
 ];
 
 /** Load enquiries when the panel opens, then check for new ones every minute and when the tab is reopened. */
@@ -120,7 +123,7 @@ function AdminShell() {
         >
           <Icon name={n.icon} size={18} />
           {n.label}
-          {n.to === '/admin/enquiries' && unread > 0 && (
+          {n.to === `${ADMIN}/enquiries` && unread > 0 && (
             <span className="ml-auto min-w-6 rounded-full bg-gold px-2 py-0.5 text-center text-xs font-semibold text-white" aria-label={`${unread} new`}>
               {unread}
             </span>
@@ -178,7 +181,7 @@ function AdminShell() {
           <div className="space-y-8">
             <div>
               <Brand />
-              <p className="mt-2 text-xs font-semibold tracking-[0.2em] text-gold-dark uppercase">Catalogue admin</p>
+              <p className="mt-2 text-xs font-semibold tracking-[0.2em] text-gold-dark uppercase">Staff console</p>
             </div>
             {nav}
           </div>
@@ -206,8 +209,9 @@ function AdminShell() {
               <Route path="categories/:id" element={<CategoryEditPage />} />
               <Route path="enquiries" element={<EnquiriesPage />} />
               <Route path="enquiries/:id" element={<EnquiryPage />} />
-              <Route path="login" element={<Navigate to="/admin" replace />} />
-              <Route path="*" element={<Navigate to="/admin" replace />} />
+              <Route path="team" element={<TeamPage />} />
+              <Route path="login" element={<Navigate to={`${ADMIN}`} replace />} />
+              <Route path="*" element={<Navigate to={`${ADMIN}`} replace />} />
             </Routes>
           )}
         </main>
