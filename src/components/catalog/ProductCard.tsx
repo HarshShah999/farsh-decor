@@ -16,22 +16,22 @@ export function ProductCard({ product }: { product: Product }) {
       >
         <MaterialSwatch product={product} className="absolute inset-0" tiles={product.thumbnail || product.category === 'flooring' ? 1 : 2} />
         <div className="absolute inset-0 bg-gradient-to-t from-charcoal/35 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-        <span className="absolute top-3 left-3 bg-ivory/90 px-2.5 py-1 text-[10px] font-semibold tracking-[0.18em] text-charcoal uppercase backdrop-blur">
+        <span className="absolute top-2.5 left-2.5 max-w-[calc(100%-1.25rem)] truncate bg-ivory/90 px-2 py-1 text-[9px] sm:top-3 sm:left-3 sm:px-2.5 sm:text-[10px] font-semibold tracking-[0.18em] text-charcoal uppercase backdrop-blur">
           {cat?.name}
         </span>
       </Link>
-      <div className="flex flex-1 flex-col pt-5">
-        <p className="text-[11px] tracking-[0.14em] text-muted uppercase">{product.collection}</p>
-        <h3 className="mt-1.5 text-2xl leading-tight">
+      <div className="flex flex-1 flex-col pt-4 sm:pt-5">
+        <p className="truncate text-[10px] tracking-[0.14em] text-muted uppercase sm:text-[11px]">{product.collection}</p>
+        <h3 className="mt-1.5 text-xl leading-tight sm:text-2xl">
           <Link to={`/product/${product.id}`} className="link-underline">
             {product.name}
           </Link>
         </h3>
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{product.description}</p>
-        <div className="mt-auto flex items-center gap-5 pt-5">
+        <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted sm:text-sm">{product.description}</p>
+        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 sm:pt-5">
           <Link
             to={`/product/${product.id}`}
-            className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.16em] text-charcoal uppercase"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.16em] text-charcoal uppercase max-sm:hidden"
           >
             <span className="link-underline">View details</span>
           </Link>

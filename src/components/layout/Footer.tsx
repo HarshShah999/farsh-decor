@@ -113,7 +113,7 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} {siteConfig.fullName}. All rights reserved.
           </p>
-          <p>Placeholder imagery via Unsplash. Material swatches are illustrative; please view samples in the showroom.</p>
+          <p>Material swatches are illustrative; please view samples in the showroom.</p>
         </div>
       </div>
     </footer>

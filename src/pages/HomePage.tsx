@@ -211,7 +211,7 @@ function Featured() {
             </button>
           ))}
         </div>
-        <motion.div layout className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <motion.div layout className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
           <AnimatePresence mode="popLayout">
             {list.map((p) => (
               <motion.div
@@ -506,6 +506,13 @@ function Showroom({ onBook }: { onBook: () => void }) {
   );
 }
 
+/**
+ * Set to false once the entries below are replaced with real client reviews.
+ * While true, the section is shown only in development, never on the live site
+ * (publishing invented reviews would mislead customers).
+ */
+const testimonialsAreSamples = true;
+
 const testimonials = [
   {
     quote: 'Seeing the fluted panels and the walnut floor together in the 3D room settled a two-week debate in five minutes.',
@@ -525,6 +532,7 @@ const testimonials = [
 ];
 
 function Testimonials() {
+  if (testimonialsAreSamples && !import.meta.env.DEV) return null;
   return (
     <section className="bg-cream/60 py-24 md:py-32">
       <div className="container-lux">
@@ -533,9 +541,11 @@ function Testimonials() {
           eyebrow="Client words"
           title="Spaces our clients love"
           description={
+            testimonialsAreSamples && (
             <span className="inline-flex items-center gap-2 border border-gold/40 bg-ivory px-3 py-1 text-xs tracking-wide text-gold-dark">
               <Icon name="info" size={14} /> Sample testimonials. Placeholder content until real reviews are added.
             </span>
+            )
           }
         />
         <Stagger className="grid gap-6 md:grid-cols-3">

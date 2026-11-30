@@ -18,7 +18,7 @@ export function CategoryCard({ category, tall }: { category: Category; tall?: bo
       />
       <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-charcoal/20 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
-        <p className="mb-2 text-[10px] font-semibold tracking-[0.24em] text-gold uppercase">
+        <p className="mb-2 text-[10px] font-semibold tracking-[0.24em] text-ivory/80 uppercase [text-shadow:0_1px_8px_rgb(0_0_0_/0.45)]">
           {count} materials · {category.tagline}
         </p>
         <h3 className="text-3xl text-ivory sm:text-[2.1rem]">{category.name}</h3>

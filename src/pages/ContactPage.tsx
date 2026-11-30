@@ -71,7 +71,7 @@ export default function ContactPage() {
   };
 
   const a = siteConfig.address;
-  const placeholderMode = isPlaceholder(siteConfig.phoneDisplay) || isPlaceholder(a.line1);
+  const placeholderMode = import.meta.env.DEV && (isPlaceholder(siteConfig.phoneDisplay) || isPlaceholder(a.line1));
 
   return (
     <Page className="pt-32 md:pt-40">
@@ -163,10 +163,12 @@ export default function ContactPage() {
                   <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-charcoal text-gold">
                     <Icon name="mapPin" size={22} />
                   </span>
-                  <p className="relative font-serif text-2xl">Google Maps placeholder</p>
-                  <p className="relative max-w-xs text-xs text-muted">
-                    Set <code>googleMapsEmbedUrl</code> in src/config/site.ts to show the live map here.
-                  </p>
+                  <p className="relative font-serif text-2xl">Find the showroom</p>
+                  {import.meta.env.DEV && (
+                    <p className="relative max-w-xs text-xs text-muted">
+                      Set <code>googleMapsEmbedUrl</code> in src/config/site.ts to show the live map here.
+                    </p>
+                  )}
                   <a href={siteConfig.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="relative text-xs font-semibold tracking-[0.14em] text-gold-dark uppercase">
                     <span className="link-underline">Open Google Maps</span>
                   </a>
